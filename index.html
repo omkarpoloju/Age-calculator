@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Age Calculator</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 800px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #1877f2;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .input-group label {
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+
+        .input-group select {
+            padding: 0.5rem;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 100px;
+        }
+
+        #calculate-btn {
+            padding: 0.75rem 1.5rem;
+            background-color: #1877f2;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+            align-self: flex-end;
+        }
+
+        #calculate-btn:hover {
+            background-color: #166fe5;
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .card, .birthday-card {
+            background-color: #f0f2f5;
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            margin: 0 0 0.5rem;
+            font-size: 1rem;
+            color: #606770;
+        }
+
+        .card p {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1c1e21;
+        }
+
+        .birthday-card h2 {
+            margin: 0 0 0.5rem;
+            font-size: 1.2rem;
+            color: #1877f2;
+        }
+
+        .birthday-card p {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .form-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .input-group select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Age Calculator</h1>
+        <div class="form-container">
+            <div class="input-group">
+                <label for="day">Day</label>
+                <select id="day"></select>
+            </div>
+            <div class="input-group">
+                <label for="month">Month</label>
+                <select id="month"></select>
+            </div>
+            <div class="input-group">
+                <label for="year">Year</label>
+                <select id="year"></select>
+            </div>
+            <button id="calculate-btn">Calculate</button>
+        </div>
+        <div class="cards-container">
+            <div class="card">
+                <h2>Years</h2>
+                <p id="years">-</p>
+            </div>
+            <div class="card">
+                <h2>Months</h2>
+                <p id="months">-</p>
+            </div>
+            <div class="card">
+                <h2>Days</h2>
+                <p id="days">-</p>
+            </div>
+            <div class="card">
+                <h2>Hours</h2>
+                <p id="hours">-</p>
+            </div>
+            <div class="card">
+                <h2>Minutes</h2>
+                <p id="minutes">-</p>
+            </div>
+            <div class="card">
+                <h2>Seconds</h2>
+                <p id="seconds">-</p>
+            </div>
+        </div>
+        <div class="birthday-card">
+            <h2>Next Birthday</h2>
+            <p id="next-birthday">-</p>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const daySelect = document.getElementById('day');
+            const monthSelect = document.getElementById('month');
+            const yearSelect = document.getElementById('year');
+            const calculateBtn = document.getElementById('calculate-btn');
+
+            let calculationInterval = null;
+
+            const currentYear = new Date().getFullYear();
+            const startYear = 1950;
+
+            // Populate years
+            for (let i = currentYear; i >= startYear; i--) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = i;
+                yearSelect.appendChild(option);
+            }
+
+            // Populate months
+            for (let i = 1; i <= 12; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = new Date(0, i - 1).toLocaleString('default', { month: 'long' });
+                monthSelect.appendChild(option);
+            }
+
+            const updateDays = () => {
+                const year = parseInt(yearSelect.value);
+                const month = parseInt(monthSelect.value);
+                const daysInMonth = new Date(year, month, 0).getDate();
+                const selectedDay = parseInt(daySelect.value);
+                daySelect.innerHTML = '';
+
+                for (let i = 1; i <= daysInMonth; i++) {
+                    const option = document.createElement('option');
+                    option.value = i;
+                    option.textContent = i;
+                    daySelect.appendChild(option);
+                }
+                if (selectedDay <= daysInMonth) {
+                    daySelect.value = selectedDay;
+                } else {
+                    daySelect.value = daysInMonth;
+                }
+            };
+
+            yearSelect.addEventListener('change', updateDays);
+            monthSelect.addEventListener('change', updateDays);
+
+            const today = new Date();
+            yearSelect.value = today.getFullYear();
+            monthSelect.value = today.getMonth() + 1;
+            updateDays();
+            daySelect.value = today.getDate();
+
+            function calculateAndDisplayAge() {
+                const day = parseInt(daySelect.value);
+                const month = parseInt(monthSelect.value);
+                const year = parseInt(yearSelect.value);
+
+                if (!day || !month || !year) return;
+
+                const birthDate = new Date(year, month - 1, day);
+                const now = new Date();
+
+                if (birthDate > now) {
+                    alert("Birth date cannot be in the future!");
+                    if (calculationInterval) clearInterval(calculationInterval);
+                    ['years', 'months', 'days', 'hours', 'minutes', 'seconds', 'next-birthday'].forEach(id => {
+                        document.getElementById(id).textContent = '-';
+                    });
+                    return;
+                }
+
+                let years = now.getFullYear() - birthDate.getFullYear();
+                let months = now.getMonth() - birthDate.getMonth();
+                let days = now.getDate() - birthDate.getDate();
+
+                if (days < 0) {
+                    months--;
+                    const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+                    days += prevMonth.getDate();
+                }
+
+                if (months < 0) {
+                    years--;
+                    months += 12;
+                }
+
+                document.getElementById('years').textContent = years;
+                document.getElementById('months').textContent = months;
+                document.getElementById('days').textContent = days;
+
+                document.getElementById('hours').textContent = String(now.getHours()).padStart(2, '0');
+                document.getElementById('minutes').textContent = String(now.getMinutes()).padStart(2, '0');
+                document.getElementById('seconds').textContent = String(now.getSeconds()).padStart(2, '0');
+
+                const currentYear = now.getFullYear();
+                let nextBirthday = new Date(currentYear, birthDate.getMonth(), birthDate.getDate());
+                if (nextBirthday < now) {
+                    nextBirthday.setFullYear(currentYear + 1);
+                }
+
+                const timeToNextBirthday = nextBirthday.getTime() - now.getTime();
+                const daysToNext = Math.floor(timeToNextBirthday / (1000 * 60 * 60 * 24));
+                const hoursToNext = Math.floor((timeToNextBirthday % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutesToNext = Math.floor((timeToNextBirthday % (1000 * 60 * 60)) / (1000 * 60));
+                const secondsToNext = Math.floor((timeToNextBirthday % (1000 * 60)) / 1000);
+
+                document.getElementById('next-birthday').textContent = `${daysToNext}d ${hoursToNext}h ${minutesToNext}m ${secondsToNext}s`;
+            }
+
+            calculateBtn.addEventListener('click', () => {
+                if (calculationInterval) {
+                    clearInterval(calculationInterval);
+                }
+                calculateAndDisplayAge();
+                calculationInterval = setInterval(calculateAndDisplayAge, 1000);
+            });
+        });
+    </script>
+</body>
+</html>
