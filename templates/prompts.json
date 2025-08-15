@@ -1,0 +1,25 @@
+{
+  "static": {
+    "files": {
+      "index.html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>{{project_name}}</title>\n    <link rel=\"stylesheet\" href=\"css/style.css\">\n</head>\n<body>\n    <header>\n        <h1>{{project_name}}</h1>\n        <nav>\n            <ul>\n                {{pages_nav_links}}\n            </ul>\n        </nav>\n    </header>\n\n    <main>\n        <h2>Welcome to our Home Page!</h2>\n        <p>This is the main content area.</p>\n        <a href=\"#\" class=\"cta-button\">{{cta_text}}</a>\n        \n        {{gallery_section}}\n        {{pricing_section}}\n        {{testimonials_section}}\n    </main>\n\n    <footer>\n        <p>&copy; 2024 {{project_name}}. All rights reserved.</p>\n    </footer>\n</body>\n</html>",
+      "css/style.css": "body {\n    font-family: {{font_family}};\n    color: {{text_color}};\n    margin: 0;\n    padding: 0;\n    line-height: 1.6;\n}\n\nheader {\n    background: {{primary_color}};\n    color: #fff;\n    padding: 1rem 0;\n    text-align: center;\n}\n\nheader h1 {\n    margin: 0;\n}\n\nnav ul {\n    padding: 0;\n    list-style: none;\n}\n\nnav ul li {\n    display: inline;\n    margin-right: 20px;\n}\n\nnav a {\n    color: #fff;\n    text-decoration: none;\n}\n\nmain {\n    padding: 20px;\n    max-width: 960px;\n    margin: 0 auto;\n}\n\n.cta-button {\n    display: inline-block;\n    background-color: {{primary_color}};\n    color: #fff;\n    padding: 10px 20px;\n    text-decoration: none;\n    border-radius: 5px;\n    margin-top: 20px;\n}\n\nfooter {\n    text-align: center;\n    padding: 10px 0;\n    margin-top: 40px;\n    background: #f4f4f4;\n    border-top: 1px solid #ddd;\n}\n"
+    }
+  },
+  "flask": {
+    "files": {
+      "app.py": "from flask import Flask, send_from_directory\nimport os\n\napp = Flask(__name__)\n\n# The generator script renders content into the templates directory.\n# This simple Flask app just serves those static files.\n@app.route('/')\ndef index():\n    return send_from_directory('templates', 'index.html')\n\n@app.route('/<path:filename>')\ndef serve_pages(filename):\n    return send_from_directory('templates', filename)\n\n@app.route('/static/<path:filename>')\ndef serve_static(filename):\n    return send_from_directory('static', filename)\n\nif __name__ == '__main__':\n    app.run(debug=True, port=5001)\n",
+      "templates/index.html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>{{project_name}}</title>\n    <link rel=\"stylesheet\" href=\"/static/css/style.css\">\n</head>\n<body>\n    <header>\n        <h1>{{project_name}}</h1>\n        <nav>\n            <ul>\n                {{pages_nav_links}}\n            </ul>\n        </nav>\n    </header>\n    <main>\n        <h2>Welcome to the Flask Version!</h2>\n        <p>This page was generated and is being served by Flask.</p>\n        <a href=\"#\" class=\"cta-button\">{{cta_text}}</a>\n        {{gallery_section}}\n        {{pricing_section}}\n        {{testimonials_section}}\n    </main>\n    <footer>\n        <p>&copy; 2024 {{project_name}}. All rights reserved.</p>\n    </footer>\n</body>\n</html>",
+      "static/css/style.css": "body {\n    font-family: {{font_family}};\n    color: {{text_color}};\n}\nheader {\n    background: {{primary_color}};\n    color: #fff;\n    padding: 1rem;\n    text-align: center;\n}\n.cta-button {\n    background-color: {{primary_color}};\n    color: #fff;\n    padding: 10px 20px;\n    text-decoration: none;\n    border-radius: 5px;\n}"
+    }
+  },
+  "node": {
+    "files": {
+      "server.js": "console.log('Hello, {{project_name}} from Node.js!');"
+    }
+  },
+  "php-mysql": {
+    "files": {
+      "index.php": "<?php echo 'Hello, {{project_name}} from PHP!'; ?>"
+    }
+  }
+}
